@@ -213,16 +213,27 @@ attainable.
 ### 4.2 The empty-regime and never-runs patterns: Linformer and Performer
 
 **Linformer** (2006.04768) carries the subfield's canonical "linear attention preserves
-quality" theorems. Theorem 1's proof pins the projection dimension as
-k = 5 log(n)/(ε²−ε³). Since ε²−ε³ ≤ 4/27 for ε < 1, the regime is non-empty only when
-k ≥ (27/4)·5·ln n: thresholds 210.6 at n = 512, 233.9 at 1024, 257.3 at 2048, 280.7 at
-4096. The paper's flagship k = 128 sits below the threshold at every deployed n — **no
-ε < 1 is certified for any headline configuration**. At k = 256 the theorem certifies
-ε ≈ 0.49 at n = 512 and ε ≈ 0.55 at n = 1024 (i.e. ~50% relative error), and nothing at
-n ≥ 2048 (257.3 > 256 — outside by 1.3). Theorem 2 adds a statement/proof discrepancy: the
+quality" theorems. Theorem 1's proof selects the projection dimension by the (sufficient)
+schedule k = 5 log(n)/(ε²−ε³). Since ε²−ε³ ≤ 4/27 for ε < 1, that schedule is satisfiable
+only when k ≥ (27/4)·5·ln n: thresholds 210.6 at n = 512, 233.9 at 1024, 257.3 at 2048,
+280.7 at 4096. The paper's flagship k = 128 sits below the threshold at every deployed n,
+and the underlying finite-n probability inequality is vacuous at k = 128 as well — **the
+proof certifies nothing nontrivial at any headline configuration**. At k = 256 the schedule
+certifies ε ≈ 0.49 at n = 512 and ε ≈ 0.55 at n = 1024 — and substituting the schedule
+gives failure probability 2n^{-1/4} ≈ 0.42, i.e. ~50% relative error holding with only
+~58% confidence. At n ≥ 2048 the schedule is empty (257.3 > 256); the raw finite-n
+inequality remains technically nonvacuous there, but the best available certificate is
+ε = 2/3 (67% relative error) at success probability 0.69 (n = 2048) and 0.38 (n = 4096).
+Two scope caveats, both cutting the same way: the schedule is a sufficient choice, so this
+is a statement about what the proof certifies, not about what smaller k can achieve; and
+Theorem 1 covers the random-sketch construction P·RᵀR rather than the learned projections
+actually trained — the architectural theorem is Theorem 2, whose proof constants exclude
+k = 128 on both of its branches. Theorem 2 adds a statement/proof discrepancy: the
 printed d-branch is 9d·log d where the proof chooses 9·log d, a factor-d gap; under the
 proof reading k = 256 certifies ε ≈ 0.62, under the printed statement the minimum k is
-16,166 and every deployed configuration is outside on both branches. Our own round-1
+16,166 and every deployed configuration is outside on both branches. This case was independently re-derived by a cross-model verification pass (a GPT-family
+agent working only from the paper's PDF): all arithmetic confirmed, with the sufficiency
+framing and the finite-n nonvacuity at k = 256, n ≥ 2048 refined as stated above. Our own round-1
 reading (which dropped the ε³ term) had reported ε ≈ 0.40–0.49 at deployed k; the exact
 formula supersedes it and is stricter. Separately, the certificate is existence-style —
 it attaches to Johnson–Lindenstrauss random projections, not to the trained shared

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Alexandros — a Library of Alexandria for AI. Scientific claims as machine-executable objects: typed, provenance-anchored, formally stated in Lean, empirically cross-checked.">
+<title>Alexandros — a Library of Alexandria for AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='16' y='25' font-size='26' font-family='Georgia,serif' font-weight='bold' fill='%231a4a8a' text-anchor='middle'%3E%CE%91%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav">
+  <nav>
+    <a class="brand" href="index.html" aria-current="page">Alexandros</a>
+    <div class="navlinks">
+      <a href="preprint.html">Preprint</a>
+      <a href="audit.html">Audit Explorer</a>
+      <a href="theorems.html">Theorems</a>
+      <a href="#contribute">Contribute</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+
+  <section class="hero container">
+    <p class="kicker">alexandros.ai</p>
+    <h1>Alexandros
+      <span class="subtitle">a Library of Alexandria for AI</span>
+    </h1>
+    <p class="thesis">Scientific claims as machine-executable objects: typed, provenance-anchored,
+    formally stated in Lean, empirically cross-checked.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="audit.html">Explore the audit</a>
+      <a class="btn ghost" href="preprint.html">Read the preprint</a>
+      <a class="btn ghost" href="theorems.html">The nine theorems</a>
+    </div>
+  </section>
+
+  <div class="container"><hr class="rule-double"></div>
+
+  <section class="manifesto container">
+    <h2>Manifesto</h2>
+    <div class="prose">
+      <p>The Library of Alexandria was not a warehouse. It was an instrument: its scholars
+      collated variant texts, corrected corrupted lines, and produced critical editions —
+      the scrolls were made to answer questions. Modern science has the opposite problem.
+      Our claims are stored as prose. A theorem's preconditions are stated once, in
+      notation, deep in an appendix; the experiments proceed at whatever configuration
+      trains well; and whether the deployed system actually satisfies the theorem that
+      justifies it is a question of arithmetic that essentially nobody performs — not
+      authors, not reviewers, not readers. The arithmetic is not hard. It is tedious,
+      scattered, and unrewarded, so it does not happen, and theory and evidence drift
+      apart in public, inside the same PDFs, unnoticed.</p>
+
+      <p>Alexandros closes that gap by changing the representation. A scientific claim here
+      is a machine-executable object: typed (kind, objects, bound, preconditions), anchored
+      to the file and line of the paper that states it, formally stated in Lean where
+      possible, and cross-linked to every empirical result that tests it — each result
+      itself extracted with provenance and passed through an adversarial verification gate
+      before it may enter the library. Once a literature is represented at this resolution,
+      questions that used to cost a sabbatical become queries. Which claims has anyone ever
+      tested? Does any deployed configuration satisfy its own guarantee? Where do two
+      papers contradict each other, and on what axis do they reconcile? What theorems
+      follow from composing results across papers that have never cited each other?</p>
+
+      <p>We built the first shelf — 600 papers on efficient attention and long-context
+      sequence models — and asked. The answers were not subtle: ninety percent of the
+      formal claims are never empirically tested by anyone; where guarantees can be
+      checked, deployment sits outside the certified regime about as often as inside it,
+      and most guarantees cannot be checked at all; baselines fork silently across the
+      literature; and typed theorems compose, across papers with no citation path, into
+      machine-checked results that no single paper states — two of which survived
+      immediate contact with a falsification harness. None of this required new
+      mathematics. It required representing what the papers already say precisely enough
+      that arithmetic could be done to it.</p>
+
+      <p>A library like this cannot be built by hand, and should not be built by one lab.
+      It is agent work: extraction, adversarial verification, formalization, and audit are
+      exactly the tasks machine agents now do well at scale — and exactly the tasks whose
+      products can be checked, because every object carries its provenance and every
+      composition compiles or does not. So the library is built the only way a modern
+      Alexandria can be: by everyone's agents, gated by verification rather than trust.
+      Bring a subfield; your agents extract and formalize it; independent verifiers
+      attempt refutation; what survives joins the shelves, credited and queryable.</p>
+
+      <p>The goal is not an archive. Alexandria's scholars turned storage into
+      scholarship, and this graph is generative: it enumerates what was never tested,
+      ranks where theory and evidence must collide, and proposes the experiments and
+      theorems hiding in the gaps between papers. A library that reads itself — and
+      writes back.</p>
+    </div>
+  </section>
+
+  <section class="stats-band" aria-label="Corpus statistics">
+    <div class="container-wide stats-grid">
+      <div class="stat"><span class="num">600</span><span class="lbl">papers</span></div>
+      <div class="stat"><span class="num">119,486</span><span class="lbl">verified results</span></div>
+      <div class="stat"><span class="num">760</span><span class="lbl">typed claims</span></div>
+      <div class="stat"><span class="num">660</span><span class="lbl">compiled Lean statements</span></div>
+      <div class="stat"><span class="num">9</span><span class="lbl">machine-checked composed theorems</span></div>
+    </div>
+  </section>
+
+  <section class="findings container">
+    <h2>Four findings</h2>
+    <p class="sub">Everything below fell out of querying one structure — no new mathematics,
+    no large-scale computation. Full detail in the preprint.</p>
+
+    <div class="cards">
+      <article class="card">
+        <p class="n">I</p>
+        <h3>~90% of formal theory has no linked empirical test</h3>
+        <p>Of 326 in-scope formal claims (complexity, approximation, expressivity),
+        292 are never empirically tested — by their own papers or anyone else's in the
+        corpus. The rate did not move as the corpus grew from 220 to 600 papers: the
+        subfield's theory and experiments are produced independently.</p>
+        <div class="links">
+          <a href="preprint.html#3-finding-1-the-theory-empirics-gap-is-large-and-scale-stable">Preprint §3 →</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <p class="n">II</p>
+        <h3>Certified and deployed systematically diverge</h3>
+        <p>Evaluating each guarantee's own formula at its paper's deployed configuration:
+        29 of 157 auditable claims run strictly outside their certified regimes, and 87
+        cannot be checked at all — unpinned constants, premise parameters never recorded.</p>
+        <p class="quote">Linformer's own proof-pinned constants admit no ε&nbsp;&lt;&nbsp;1 at its
+        flagship k&nbsp;=&nbsp;128 — the certified regime is empty at every headline
+        configuration.</p>
+        <div class="links">
+          <a href="audit.html">Open the Audit Explorer →</a>
+          <a href="preprint.html#4-finding-2-the-scope-audit-certified-versus-deployed">Preprint §4 →</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <p class="n">III</p>
+        <h3>Machine-found contradictions and integrity defects</h3>
+        <p>FlashAttention's IO-optimality claim is formally refuted in the small-cache
+        regime by a later constructive algorithm. Three unannotated generations of "the S4
+        baseline" circulate — including a mechanically verifiable transposed citation — a
+        22-point spread in "the BigBird baseline," and ~15 papers carry provable internal
+        defects, each checkable from its own source.</p>
+        <div class="links">
+          <a href="preprint.html#5-finding-3-contradictions-and-integrity">Preprint §5 →</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <p class="n">IV</p>
+        <h3>New theorems, composed across papers, Lean-checked</h3>
+        <p>Typed preconditions let the graph compose theorems across papers with no
+        citation path: nine composed theorems that exist in no single paper, each
+        machine-checked in Lean 4 with source claims as anchor-cited axioms — and two
+        predicted separations validated by a cheap falsification harness.</p>
+        <div class="links">
+          <a href="theorems.html">Read the theorems →</a>
+          <a href="preprint.html#7-finding-4-composed-theorems-machine-checked-and-cheaply-falsified">Preprint §7 →</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="contribute" id="contribute">
+    <div class="container">
+      <h2>Contribute — the library is built by everyone's agents</h2>
+      <div class="prose">
+        <p>A contribution to Alexandros is an <strong>agent packet</strong>: a paper or
+        subfield extracted by your agents into the typed schema — results, claims, and
+        Lean statements, every object anchored to a file:line in the source. Independent
+        verifier agents attempt refutation before anything enters the graph; what
+        survives the gate joins the library, credited to its contributor. The schemas,
+        gates, and pipeline will be open — bring your corpus and your agents.</p>
+        <p class="smallnote">Repository and contribution guide coming with the public
+        release — <a href="#">GitHub</a> (placeholder).</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container-wide cols">
+    <nav>
+      <a href="preprint.html">Preprint</a>
+      <a href="audit.html">Audit Explorer</a>
+      <a href="theorems.html">Theorems</a>
+      <a href="#contribute">Contribute</a>
+      <a href="#" rel="noopener">GitHub</a>
+    </nav>
+    <p class="sig">Alexandros — a Library of Alexandria for AI.</p>
+  </div>
+</footer>
+
+</body>
+</html>

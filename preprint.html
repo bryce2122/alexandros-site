@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Preprint — A Joint Formal–Empirical Knowledge Graph of the Efficient-Sequence-Model Literature, and What Auditing It Mechanically Reveals.">
+<title>Preprint — Alexandros</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='16' y='25' font-size='26' font-family='Georgia,serif' font-weight='bold' fill='%231a4a8a' text-anchor='middle'%3E%CE%91%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav">
+  <nav>
+    <a class="brand" href="index.html">Alexandros</a>
+    <div class="navlinks">
+      <a href="preprint.html" aria-current="page">Preprint</a>
+      <a href="audit.html">Audit Explorer</a>
+      <a href="theorems.html">Theorems</a>
+      <a href="index.html#contribute">Contribute</a>
+    </div>
+  </nav>
+</header>
+
+<main class="pp-wrap">
+  <aside class="pp-toc">
+    <details id="tocbox">
+      <summary>Contents</summary>
+      <nav id="toc" aria-label="Table of contents"></nav>
+    </details>
+  </aside>
+
+  <article id="paper" class="prose">
+    <p class="loading">Loading the preprint…</p>
+  </article>
+</main>
+
+<footer class="footer">
+  <div class="container-wide cols">
+    <nav>
+      <a href="index.html">Alexandros</a>
+      <a href="audit.html">Audit Explorer</a>
+      <a href="theorems.html">Theorems</a>
+      <a href="data/PREPRINT.md">Markdown source</a>
+    </nav>
+    <p class="sig">Alexandros — a Library of Alexandria for AI.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/* ---- Minimal, robust Markdown -> HTML for PREPRINT.md ----------------- */
+/* Supports: #..###### headings (with generated ids), paragraphs, ---- hr,
+   pipe tables, - bullet lists (wrapped continuation lines), 1. ordered
+   lists (with start=N), **bold**, *italic*, `code`, [text](url).        */
+
+// @testable-start
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+}
+
+function slugify(s) {
+  return s.toLowerCase()
+          .replace(/[^\p{L}\p{N}]+/gu, "-")
+          .replace(/^-+|-+$/g, "");
+}
+
+function inlineMd(raw) {
+  let s = escapeHtml(raw);
+  // protect code spans from bold/italic processing
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (_, c) => {
+    codes.push("<code>" + c + "</code>");
+    return "\u0000" + (codes.length - 1) + "\u0000";
+  });
+  // links [text](url)
+  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,
+    '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  // bold, then italic
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+  // restore code spans
+  s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => codes[+i]);
+  return s;
+}
+
+function mdToHtml(md) {
+  const lines = md.replace(/\r\n?/g, "\n").split("\n");
+  const out = [];
+  const headings = [];      // {level, text, id}
+  const usedIds = new Map();
+  let i = 0;
+
+  function uniqueId(text) {
+    let id = slugify(text) || "section";
+    const n = usedIds.get(id) || 0;
+    usedIds.set(id, n + 1);
+    return n === 0 ? id : id + "-" + (n + 1);
+  }
+
+  function flushPara(buf) {
+    if (buf.length) {
+      out.push("<p>" + inlineMd(buf.join(" ").trim()) + "</p>");
+      buf.length = 0;
+    }
+  }
+
+  const para = [];
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // blank
+    if (/^\s*$/.test(line)) { flushPara(para); i++; continue; }
+
+    // horizontal rule
+    if (/^\s*-{3,}\s*$/.test(line)) { flushPara(para); out.push("<hr>"); i++; continue; }
+
+    // heading
+    const h = line.match(/^(#{1,6})\s+(.*)$/);
+    if (h) {
+      flushPara(para);
+      const level = h[1].length;
+      const text = h[2].trim();
+      const id = uniqueId(text);
+      headings.push({ level, text, id });
+      out.push(`<h${level} id="${id}">` + inlineMd(text) + `</h${level}>`);
+      i++; continue;
+    }
+
+    // table: current line starts with | and the next is a |---| separator
+    if (/^\s*\|/.test(line) && i + 1 < lines.length &&
+        /^\s*\|?[\s:|-]+\|?\s*$/.test(lines[i + 1]) && /-/.test(lines[i + 1])) {
+      flushPara(para);
+      const cells = (row) => {
+        let r = row.trim();
+        if (r.startsWith("|")) r = r.slice(1);
+        if (r.endsWith("|")) r = r.slice(0, -1);
+        return r.split("|").map((c) => inlineMd(c.trim()));
+      };
+      const head = cells(line);
+      i += 2;
+      const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) { rows.push(cells(lines[i])); i++; }
+      let t = '<div class="table-wrap"><table><thead><tr>';
+      t += head.map((c) => "<th>" + c + "</th>").join("");
+      t += "</tr></thead><tbody>";
+      for (const r of rows) t += "<tr>" + r.map((c) => "<td>" + c + "</td>").join("") + "</tr>";
+      t += "</tbody></table></div>";
+      out.push(t);
+      continue;
+    }
+
+    // unordered list
+    if (/^\s*[-*]\s+/.test(line)) {
+      flushPara(para);
+      const items = [];
+      while (i < lines.length && !/^\s*$/.test(lines[i])) {
+        const m = lines[i].match(/^\s*[-*]\s+(.*)$/);
+        if (m) items.push(m[1]);
+        else if (items.length) items[items.length - 1] += " " + lines[i].trim();
+        else break;
+        i++;
+      }
+      out.push("<ul>" + items.map((t) => "<li>" + inlineMd(t) + "</li>").join("") + "</ul>");
+      continue;
+    }
+
+    // ordered list
+    const om = line.match(/^\s*(\d+)\.\s+/);
+    if (om) {
+      flushPara(para);
+      const start = +om[1];
+      const items = [];
+      while (i < lines.length && !/^\s*$/.test(lines[i])) {
+        const m = lines[i].match(/^\s*\d+\.\s+(.*)$/);
+        if (m) items.push(m[1]);
+        else if (items.length) items[items.length - 1] += " " + lines[i].trim();
+        else break;
+        i++;
+      }
+      const startAttr = start !== 1 ? ` start="${start}"` : "";
+      out.push(`<ol${startAttr}>` + items.map((t) => "<li>" + inlineMd(t) + "</li>").join("") + "</ol>");
+      continue;
+    }
+
+    // paragraph line
+    para.push(line.trim());
+    i++;
+  }
+  flushPara(para);
+  return { html: out.join("\n"), headings };
+}
+// @testable-end
+
+(async function main() {
+  const art = document.getElementById("paper");
+  let md;
+  try {
+    const res = await fetch("data/PREPRINT.md");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    md = await res.text();
+  } catch (e) {
+    art.innerHTML =
+      '<div class="load-error"><strong>Could not load <code>data/PREPRINT.md</code>.</strong> ' +
+      "If you opened this page directly from disk (file://), browsers block local fetches — " +
+      "serve the folder instead: <code>cd site &amp;&amp; python3 -m http.server 8000</code> " +
+      "then open <code>http://localhost:8000/preprint.html</code>.</div>";
+    return;
+  }
+
+  const { html, headings } = mdToHtml(md);
+  art.innerHTML = html;
+
+  // Table of contents from h2/h3
+  const toc = document.getElementById("toc");
+  toc.innerHTML = headings
+    .filter((h) => h.level === 2 || h.level === 3)
+    .map((h) => `<a class="h${h.level}" href="#${h.id}">${escapeHtml(h.text)}</a>`)
+    .join("");
+
+  // open the TOC by default on wide screens
+  if (window.matchMedia("(min-width: 1081px)").matches) {
+    document.getElementById("tocbox").open = true;
+  }
+
+  // honor a deep link that arrived before render
+  if (location.hash) {
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el) el.scrollIntoView();
+  }
+})();
+</script>
+
+</body>
+</html>

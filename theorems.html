@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Nine composed theorems — cross-paper results that exist in no single paper, machine-checked in Lean 4.">
+<title>Composed Theorems — Alexandros</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='16' y='25' font-size='26' font-family='Georgia,serif' font-weight='bold' fill='%231a4a8a' text-anchor='middle'%3E%CE%91%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav">
+  <nav>
+    <a class="brand" href="index.html">Alexandros</a>
+    <div class="navlinks">
+      <a href="preprint.html">Preprint</a>
+      <a href="audit.html">Audit Explorer</a>
+      <a href="theorems.html" aria-current="page">Theorems</a>
+      <a href="index.html#contribute">Contribute</a>
+    </div>
+  </nav>
+</header>
+
+<main class="container">
+
+  <div class="page-head">
+    <h1>Nine composed theorems, machine-checked</h1>
+  </div>
+
+  <div class="prose">
+    <p>A <strong>composed theorem</strong> is a cross-paper result that exists in no single
+    paper: the graph's typed preconditions expose when a lemma proved in one lineage
+    applies, verbatim, to an architecture from another lineage with no citation path
+    between them. Source claims enter Lean as <em>named axioms, anchor-cited to the
+    file:line in the papers that prove them</em>; explicitly argued bridging assumptions
+    are likewise named axioms; the composed statements are then <em>proved</em> from those
+    axioms — so the composition itself is machine-checked (core Lean&nbsp;4.32.1, no mathlib,
+    sorry-free at the composition layer, with per-theorem <code>#print axioms</code> audits).
+    Nine composed theorems hold under this regime — one from round&nbsp;1, eight from
+    round&nbsp;2 — and two of their predicted separations (S5 state tracking; mod-3
+    counting) were validated by a cheap falsification harness. Full narrative in
+    <a href="preprint.html#7-finding-4-composed-theorems-machine-checked-and-cheaply-falsified">preprint&nbsp;§7</a>.</p>
+
+    <p>In plain terms, the nine:</p>
+    <ol class="thm-list">
+      <li><span class="tname">AT-2</span> — Attention-graph reachability is provably
+      insufficient for inner-product search: under OVC, any network on PowerAttention's
+      power-of-2 graph needs Ω̃(n<sup>1−o(1)</sup>) layers for BigBird's minimum-inner-product
+      task, though one full-attention layer solves it.</li>
+      <li><span class="tname">AT2-KV-1</span> — Every prefix-decided KV eviction/merging
+      policy is a streaming algorithm; BalanceKV's INDEX lower bound then forces a
+      linear-in-n cache-budget floor in the high-accuracy retrieval regime.</li>
+      <li><span class="tname">AT2-KV-4</span> — Under the matching-window assumption, a
+      content-oblivious sliding-window cache with budget B ≥ L is deterministically
+      lossless for COPY; L separates eviction-safe from eviction-hard inputs.</li>
+      <li><span class="tname">AT2-KV-6</span> — Under Scissorhands' power-law
+      attention-weight model (k &gt; 3), vAttention's verified sampling budget is O(1),
+      independent of context length — a statement in neither paper.</li>
+      <li><span class="tname">AT2-LG-3</span> — No diagonal-real finite-precision linear
+      RNN, any depth or width, can count modulo 3 — while the same class provably
+      implements in-context gradient descent.</li>
+      <li><span class="tname">AT2-LG-4</span> — Spectral-filtering (STU) networks are in
+      L-uniform TC⁰: the literature's strongest length-generalization guarantee coexists
+      with conditional S5 impossibility.</li>
+      <li><span class="tname">AT2-LG-6</span> — Any looped transformer with Periodic+Local
+      per-pass computation needs Ω(n/log&nbsp;n) passes to copy n tokens.</li>
+      <li><span class="tname">AT2-LG-7</span> — Full-coverage length generalization is
+      class-relative: from identical S5 coverage data, Householder-product linear RNNs
+      provably generalize; diagonal/gated SSMs (conditionally) contain no solution.</li>
+      <li><span class="tname">F2</span> — No-free-lunch: no linear-RNN/SSM class is both
+      regular-language complete and in L-uniform TC⁰ unless TC⁰&nbsp;=&nbsp;NC¹; classes with
+      only nonnegative real transition spectra are unconditionally incomplete.</li>
+    </ol>
+    <p class="smallnote">A tenth composition (AT-3: SMYRF's exactness-assumption triple
+    must fail on worst-case inputs under OVC) is machine-checked but rests on two
+    explicitly accepted readings; it is counted separately as
+    proof-complete-modulo-bridges. The Lean stage also corrected two defects in our own
+    proof dossiers — formalization was not stenography.</p>
+  </div>
+
+  <div id="files">
+    <p class="loading">Loading Lean sources…</p>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <div class="container-wide cols">
+    <nav>
+      <a href="index.html">Alexandros</a>
+      <a href="preprint.html">Preprint</a>
+      <a href="audit.html">Audit Explorer</a>
+      <a href="data/theorems.json">Raw data (JSON)</a>
+    </nav>
+    <p class="sig">Alexandros — a Library of Alexandria for AI.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+// @testable-start
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                  .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+const LEAN_KEYWORDS = new Set([
+  "theorem", "axiom", "axioms", "lemma", "def", "abbrev", "example", "instance",
+  "structure", "inductive", "class", "noncomputable", "namespace", "end", "open",
+  "section", "universe", "variable", "variables", "import", "by", "fun", "let",
+  "have", "show", "from", "match", "with", "do", "if", "then", "else", "where",
+  "intro", "intros", "exact", "apply", "cases", "rcases", "obtain", "refine",
+  "constructor", "rfl", "sorry", "calc", "Type", "Prop", "Nat", "Int",
+]);
+
+/* Tokenize Lean source into escaped, tinted HTML.
+   Handles nested block comments, -- line comments, "strings", keywords. */
+function tintLean(src) {
+  const out = [];
+  let i = 0;
+  const n = src.length;
+  let code = "";                       // pending plain-code run
+
+  function flushCode() {
+    if (!code) return;
+    let esc = escapeHtml(code);
+    esc = esc.replace(/(^|[^\w#])([A-Za-z_][\w!?']*)/g, (m, pre, word) =>
+      LEAN_KEYWORDS.has(word) ? pre + '<span class="lk">' + word + "</span>" : m);
+    esc = esc.replace(/(^|\s)(#print)(?=\s)/g, '$1<span class="lk">$2</span>');
+    out.push(esc);
+    code = "";
+  }
+
+  while (i < n) {
+    // block comment (nests)
+    if (src[i] === "/" && src[i + 1] === "-") {
+      flushCode();
+      let depth = 0;
+      const start = i;
+      do {
+        if (src[i] === "/" && src[i + 1] === "-") { depth++; i += 2; }
+        else if (src[i] === "-" && src[i + 1] === "/") { depth--; i += 2; }
+        else i++;
+      } while (i < n && depth > 0);
+      out.push('<span class="lc">' + escapeHtml(src.slice(start, i)) + "</span>");
+      continue;
+    }
+    // line comment
+    if (src[i] === "-" && src[i + 1] === "-") {
+      flushCode();
+      const start = i;
+      while (i < n && src[i] !== "\n") i++;
+      out.push('<span class="lc">' + escapeHtml(src.slice(start, i)) + "</span>");
+      continue;
+    }
+    // string literal
+    if (src[i] === '"') {
+      flushCode();
+      const start = i;
+      i++;
+      while (i < n && src[i] !== '"') { if (src[i] === "\\") i++; i++; }
+      i = Math.min(i + 1, n);
+      out.push('<span class="ls">' + escapeHtml(src.slice(start, i)) + "</span>");
+      continue;
+    }
+    code += src[i];
+    i++;
+  }
+  flushCode();
+  return out.join("");
+}
+// @testable-end
+
+const FILE_NOTES = {
+  "composed-theorems.lean":
+    "Round 1 — AT-2 (attention-graph reachability vs inner-product search) and AT-3 (SMYRF exactness assumptions), with the abstract-reals preamble.",
+  "composed-theorems-r2-kv.lean":
+    "Round 2, KV-cache/streaming cluster — AT2-KV-1, AT2-KV-4, AT2-KV-6.",
+  "composed-theorems-r2-lg.lean":
+    "Round 2, length-generalization/expressivity cluster — AT2-LG-3, AT2-LG-4, AT2-LG-6, AT2-LG-7, and F2 (no-free-lunch).",
+};
+
+(async function main() {
+  const wrap = document.getElementById("files");
+  let files;
+  try {
+    const res = await fetch("data/theorems.json");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    files = await res.json();
+  } catch (e) {
+    wrap.innerHTML =
+      '<div class="load-error"><strong>Could not load <code>data/theorems.json</code>.</strong> ' +
+      "If you opened this page directly from disk (file://), browsers block local fetches — " +
+      "serve the folder instead: <code>cd site &amp;&amp; python3 -m http.server 8000</code> " +
+      "then open <code>http://localhost:8000/theorems.html</code>.</div>";
+    return;
+  }
+
+  wrap.innerHTML = files.map((f) => {
+    const tinted = tintLean(f.src);
+    // count declarations from the tinted output: comments never receive keyword
+    // spans, so this counts real `theorem` declarations only
+    const nThm = (tinted.match(/<span class="lk">theorem<\/span>/g) || []).length;
+    const note = FILE_NOTES[f.file] || "";
+    return `<section class="lean-file">
+  <header>
+    <h2>${escapeHtml(f.file)}</h2>
+    <span class="badge-compile">Compiles — Lean 4.32.1 (core, no mathlib)</span>
+    <span class="fmeta">${nThm} theorem declarations</span>
+  </header>
+  ${note ? `<p class="smallnote">${escapeHtml(note)}</p>` : ""}
+  <pre class="lean"><code>${tinted}</code></pre>
+</section>`;
+  }).join("\n");
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Audit Explorer — 157 scope-audit records: each quantitative guarantee's own formula evaluated at its paper's deployed configuration.">
+<title>Audit Explorer — Alexandros</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='16' y='25' font-size='26' font-family='Georgia,serif' font-weight='bold' fill='%231a4a8a' text-anchor='middle'%3E%CE%91%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topnav">
+  <nav>
+    <a class="brand" href="index.html">Alexandros</a>
+    <div class="navlinks">
+      <a href="preprint.html">Preprint</a>
+      <a href="audit.html" aria-current="page">Audit Explorer</a>
+      <a href="theorems.html">Theorems</a>
+      <a href="index.html#contribute">Contribute</a>
+    </div>
+  </nav>
+</header>
+
+<main class="container-wide">
+
+  <div class="audit-head page-head">
+    <h1>The Scope Audit — certified versus deployed</h1>
+    <p class="lede">For every quantitative guarantee in the corpus with recoverable
+    deployed parameters, we evaluated the bound's <em>own formula</em> at the paper's
+    <em>own deployed configuration</em>. <strong>inside</strong>&nbsp;= deployment satisfies
+    the certified preconditions; <strong>outside</strong>&nbsp;= it provably violates them;
+    <strong>not&nbsp;evaluable</strong>&nbsp;= the formula cannot be evaluated at any deployed
+    configuration (unpinned constants, unrecorded premise parameters). Method in
+    <a href="preprint.html#4-finding-2-the-scope-audit-certified-versus-deployed">preprint&nbsp;§4</a>.</p>
+  </div>
+
+  <section class="audit-summary" id="summary" hidden>
+    <p class="headline" id="headline"></p>
+    <div class="meter" id="meter" role="img"></div>
+    <div class="chips" id="verdict-chips" role="group" aria-label="Filter by verdict"></div>
+  </section>
+
+  <div class="audit-toolbar" id="toolbar" hidden>
+    <input type="search" id="q" placeholder="Search titles, bounds, configs, evaluations…"
+           aria-label="Search all fields">
+    <select id="sort" aria-label="Sort records">
+      <option value="arxiv">Sort: arXiv ID</option>
+      <option value="title">Sort: paper title</option>
+      <option value="verdict">Sort: verdict (outside first)</option>
+    </select>
+    <button class="mini" id="expand-all" type="button">Expand all</button>
+    <button class="mini" id="collapse-all" type="button">Collapse all</button>
+    <span class="audit-count" id="count"></span>
+  </div>
+
+  <section class="recs" id="recs" aria-live="polite">
+    <p class="loading">Loading 157 audit records…</p>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="container-wide cols">
+    <nav>
+      <a href="index.html">Alexandros</a>
+      <a href="preprint.html">Preprint</a>
+      <a href="theorems.html">Theorems</a>
+      <a href="data/audit.json">Raw data (JSON)</a>
+    </nav>
+    <p class="sig">Alexandros — a Library of Alexandria for AI.</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+// @testable-start
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                  .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+const VERDICTS = {
+  inside:        { cls: "v-inside",  seg: "s-inside",  dot: "d-inside",  label: "inside" },
+  not_evaluable: { cls: "v-ne",      seg: "s-ne",      dot: "d-ne",      label: "not evaluable" },
+  outside:       { cls: "v-outside", seg: "s-outside", dot: "d-outside", label: "outside" },
+};
+// meter/legend order: neutral grey sits between green and red (CVD-safe adjacency)
+const VORDER = ["inside", "not_evaluable", "outside"];
+
+function buildIndex(records, titles) {
+  return records.map((r, i) => {
+    const title = titles[r.arxiv_id] || r.arxiv_id;
+    const vlabel = (VERDICTS[r.verdict] || { label: r.verdict }).label;
+    return {
+      i, r, title,
+      hay: (r.arxiv_id + " " + title + " " + r.claim_anchor + " " + r.bound + " " +
+            r.deployed_config + " " + r.evaluation + " " + r.verdict + " " + vlabel)
+           .toLowerCase(),
+    };
+  });
+}
+
+function applyFilters(index, state) {
+  let rows = index;
+  if (state.verdict !== "all") rows = rows.filter((x) => x.r.verdict === state.verdict);
+  if (state.q) {
+    const terms = state.q.toLowerCase().split(/\s+/).filter(Boolean);
+    rows = rows.filter((x) => terms.every((t) => x.hay.includes(t)));
+  }
+  const vrank = { outside: 0, inside: 1, not_evaluable: 2 };
+  rows = rows.slice();
+  if (state.sort === "title") {
+    rows.sort((a, b) => a.title.localeCompare(b.title) || a.i - b.i);
+  } else if (state.sort === "verdict") {
+    rows.sort((a, b) => (vrank[a.r.verdict] ?? 9) - (vrank[b.r.verdict] ?? 9) ||
+                        a.r.arxiv_id.localeCompare(b.r.arxiv_id) || a.i - b.i);
+  } else {
+    rows.sort((a, b) => a.r.arxiv_id.localeCompare(b.r.arxiv_id) || a.i - b.i);
+  }
+  return rows;
+}
+// @testable-end
+
+(async function main() {
+  const recsEl = document.getElementById("recs");
+  let audit, titles;
+  try {
+    const [ra, rt] = await Promise.all([fetch("data/audit.json"), fetch("data/titles.json")]);
+    if (!ra.ok || !rt.ok) throw new Error("HTTP " + ra.status + "/" + rt.status);
+    audit = await ra.json();
+    titles = await rt.json();
+  } catch (e) {
+    recsEl.innerHTML =
+      '<div class="load-error"><strong>Could not load <code>data/audit.json</code>.</strong> ' +
+      "If you opened this page directly from disk (file://), browsers block local fetches — " +
+      "serve the folder instead: <code>cd site &amp;&amp; python3 -m http.server 8000</code> " +
+      "then open <code>http://localhost:8000/audit.html</code>.</div>";
+    return;
+  }
+
+  const index = buildIndex(audit, titles);
+  const counts = { inside: 0, outside: 0, not_evaluable: 0 };
+  for (const r of audit) if (r.verdict in counts) counts[r.verdict]++;
+  const total = audit.length;
+  const papers = new Set(audit.map((r) => r.arxiv_id)).size;
+  const pct = (n) => Math.round((n / total) * 100) + "%";
+
+  // ---- summary bar ----
+  document.getElementById("headline").innerHTML =
+    `<strong>${total} auditable claims</strong> across <strong>${papers} papers</strong> — ` +
+    `${counts.inside} inside (${pct(counts.inside)}) · ` +
+    `${counts.outside} outside (${pct(counts.outside)}) · ` +
+    `${counts.not_evaluable} not evaluable (${pct(counts.not_evaluable)})`;
+
+  const meter = document.getElementById("meter");
+  meter.setAttribute("aria-label",
+    `${counts.inside} inside, ${counts.not_evaluable} not evaluable, ${counts.outside} outside, of ${total} claims`);
+  meter.innerHTML = VORDER.map((v) =>
+    `<span class="seg ${VERDICTS[v].seg}" style="flex:${counts[v]}" title="${VERDICTS[v].label}: ${counts[v]} (${pct(counts[v])})"></span>`
+  ).join("");
+
+  // ---- verdict filter chips (double as the meter legend) ----
+  const chipsEl = document.getElementById("verdict-chips");
+  const chipDefs = [{ v: "all", label: "All", n: total, dot: null }]
+    .concat(VORDER.map((v) => ({ v, label: VERDICTS[v].label, n: counts[v], dot: VERDICTS[v].dot })));
+  chipsEl.innerHTML = chipDefs.map((c) =>
+    `<button type="button" class="chip" data-v="${c.v}" aria-pressed="${c.v === "all"}">` +
+    (c.dot ? `<span class="dot ${c.dot}"></span>` : "") +
+    `${escapeHtml(c.label)} · ${c.n}</button>`
+  ).join("");
+
+  // ---- state + render ----
+  const state = { verdict: "all", q: "", sort: "arxiv" };
+  const openSet = new Set();
+
+  function cardHTML(x) {
+    const v = VERDICTS[x.r.verdict] || { cls: "v-ne", label: x.r.verdict };
+    const isOpen = openSet.has(x.i);
+    return `<details class="rec ${v.cls}" data-uid="${x.i}"${isOpen ? " open" : ""}>
+  <summary>
+    <span class="chev">▶</span>
+    <span class="rec-head">
+      <span class="rec-title">${escapeHtml(x.title)}</span>
+      <span class="rec-meta">
+        <a href="https://arxiv.org/abs/${encodeURIComponent(x.r.arxiv_id)}" target="_blank"
+           rel="noopener">arXiv:${escapeHtml(x.r.arxiv_id)}</a>
+        · <code>${escapeHtml(x.r.claim_anchor)}</code>
+      </span>
+    </span>
+    <span class="badge ${v.cls}">${escapeHtml(v.label)}</span>
+  </summary>
+  <div class="rec-body">
+    <section><h4>Certified bound</h4><p>${escapeHtml(x.r.bound)}</p></section>
+    <section><h4>Deployed configuration</h4><p>${escapeHtml(x.r.deployed_config)}</p></section>
+    <section class="eval"><h4>Evaluation — the arithmetic</h4><pre>${escapeHtml(x.r.evaluation)}</pre></section>
+  </div>
+</details>`;
+  }
+
+  function render() {
+    const rows = applyFilters(index, state);
+    recsEl.innerHTML = rows.length
+      ? rows.map(cardHTML).join("\n")
+      : '<p class="loading">No records match — clear the search or pick another verdict.</p>';
+    document.getElementById("count").textContent = `Showing ${rows.length} of ${total}`;
+  }
+
+  // track open/closed across re-renders ('toggle' doesn't bubble: use capture)
+  recsEl.addEventListener("toggle", (e) => {
+    const d = e.target;
+    if (!(d instanceof HTMLDetailsElement)) return;
+    const uid = +d.dataset.uid;
+    if (d.open) openSet.add(uid); else openSet.delete(uid);
+  }, true);
+
+  chipsEl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".chip");
+    if (!btn) return;
+    state.verdict = btn.dataset.v;
+    for (const b of chipsEl.querySelectorAll(".chip"))
+      b.setAttribute("aria-pressed", String(b === btn));
+    render();
+  });
+
+  let debounce;
+  document.getElementById("q").addEventListener("input", (e) => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => { state.q = e.target.value.trim(); render(); }, 120);
+  });
+
+  document.getElementById("sort").addEventListener("change", (e) => {
+    state.sort = e.target.value;
+    render();
+  });
+
+  document.getElementById("expand-all").addEventListener("click", () => {
+    for (const d of recsEl.querySelectorAll("details")) { d.open = true; }
+  });
+  document.getElementById("collapse-all").addEventListener("click", () => {
+    for (const d of recsEl.querySelectorAll("details")) { d.open = false; }
+  });
+
+  document.getElementById("summary").hidden = false;
+  document.getElementById("toolbar").hidden = false;
+
+  // deep link: audit.html#<arxiv_id> expands that paper's records
+  const hash = decodeURIComponent(location.hash.slice(1));
+  if (hash && index.some((x) => x.r.arxiv_id === hash)) {
+    for (const x of index) if (x.r.arxiv_id === hash) openSet.add(x.i);
+    render();
+    const first = recsEl.querySelector("details[open]");
+    if (first) first.scrollIntoView();
+  } else {
+    render();
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -198,7 +198,8 @@ hr {
 }
 
 .page-head {
-  padding: 3rem 0 0.5rem;
+  padding-top: 3rem;
+  padding-bottom: 0.5rem;
 }
 .page-head h1 {
   font-family: var(--serif);
@@ -268,7 +269,8 @@ hr {
    ========================================================================== */
 
 .hero {
-  padding: 4.5rem 0 3rem;
+  padding-top: 4.5rem;
+  padding-bottom: 3rem;
   text-align: left;
 }
 
@@ -346,7 +348,8 @@ hr {
 }
 
 .manifesto {
-  padding: 3rem 0 1rem;
+  padding-top: 3rem;
+  padding-bottom: 1rem;
 }
 .manifesto h2 {
   font-size: 0.78rem;
@@ -373,7 +376,8 @@ hr {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   margin: 3rem 0;
-  padding: 2.2rem 0;
+  padding-top: 2.2rem;
+  padding-bottom: 2.2rem;
 }
 
 .stats-grid {
@@ -407,7 +411,8 @@ hr {
 /* findings cards */
 
 .findings {
-  padding: 1rem 0 3rem;
+  padding-top: 1rem;
+  padding-bottom: 3rem;
 }
 .findings > h2 {
   font-family: var(--serif);
@@ -482,7 +487,8 @@ hr {
 .contribute {
   background: var(--surface-2);
   border-top: 1px solid var(--line);
-  padding: 3rem 0;
+  padding-top: 3rem;
+  padding-bottom: 3rem;
 }
 .contribute h2 {
   font-family: var(--serif);
@@ -495,7 +501,8 @@ hr {
 
 .footer {
   border-top: 1px solid var(--line);
-  padding: 2rem 0 2.6rem;
+  padding-top: 2rem;
+  padding-bottom: 2.6rem;
   font-size: 0.86rem;
   color: var(--muted);
 }
